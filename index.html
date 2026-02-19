@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Saisie Fabrications</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:rgba(15,23,42,.10);
+      --primary:#6d83f2;
+      --primary2:#8ed7c6;
+      --danger:#e24b68;
+      --shadow: 0 12px 30px rgba(15,23,42,.08);
+      --shadow2: 0 6px 18px rgba(15,23,42,.06);
+      --radius:18px;
+      --radius2:14px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% 0%, rgba(109,131,242,.18), transparent 50%),
+                  radial-gradient(900px 500px at 90% 10%, rgba(142,215,198,.20), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    header{
+      position:sticky; top:0; z-index:10;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom:1px solid var(--border);
+      padding:14px 14px;
+    }
+
+    h1{
+      font-size:16px;
+      margin:0;
+      letter-spacing:.2px;
+    }
+
+    main{padding:14px 14px 110px}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.98));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:14px;
+      margin:12px 0;
+      box-shadow: var(--shadow2);
+    }
+
+    .topline{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+
+    .muted{color:var(--muted); font-size:12px}
+    .danger{color:var(--danger)}
+
+    label{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      color:rgba(15,23,42,.75);
+      margin:12px 0 6px;
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding:12px 12px;
+      border-radius: var(--radius2);
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.95);
+      font-size:16px;
+      outline:none;
+      transition: box-shadow .15s ease, border-color .15s ease, transform .05s ease;
+    }
+
+    textarea{min-height:92px}
+
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(109,131,242,.55);
+      box-shadow: 0 0 0 4px rgba(109,131,242,.18);
+    }
+
+    .row{display:flex; gap:10px}
+    .row > *{flex:1}
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.75);
+    }
+
+    button{
+      border-radius: 16px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.9);
+      padding:12px 14px;
+      font-size:16px;
+      box-shadow: 0 10px 22px rgba(15,23,42,.06);
+      transition: transform .06s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    button:hover{box-shadow: var(--shadow)}
+    button:active{transform: translateY(1px)}
+
+    button.primary{
+      border: none;
+      color: white;
+      background: linear-gradient(135deg, var(--primary), #7b5ff6);
+      box-shadow: 0 14px 30px rgba(109,131,242,.28);
+    }
+
+    .btnbar{
+      position:fixed; left:0; right:0; bottom:0; z-index:20;
+      padding:12px 14px;
+      background: rgba(255,255,255,.78);
+      border-top:1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display:flex; gap:10px;
+    }
+
+    .draft-item{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:10px 0;
+      border-bottom:1px dashed rgba(15,23,42,.12);
+    }
+    .draft-item:last-child{border-bottom:none}
+
+    .small{
+      font-size:12px;
+      padding:9px 10px;
+      border-radius: 14px;
+    }
+
+    #statusPill{
+      border:none;
+      color: rgba(15,23,42,.75);
+      background: rgba(142,215,198,.28);
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="topline">
+    <h1>📱 Saisie Fabrications</h1>
+    <button class="small" id="btnHelp" title="Infos">Infos</button>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Nouvelle fabrication</label>
+        <select id="typeSelect"></select>
+      </div>
+      <div style="align-self:flex-end">
+        <button class="primary" id="btnCreate">Créer</button>
+      </div>
+    </div>
+    <p class="muted">
+      Version synchronisée : les brouillons sont dans <b>Google Sheets</b> (multi-smartphones).
+    </p>
+    <div class="muted" id="hint"></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="align-items:center">
+      <div><b>En cours</b> <span class="pill" id="draftCount">0</span></div>
+      <div style="text-align:right"><button id="btnRefresh">Rafraîchir</button></div>
+    </div>
+    <div id="draftList" class="muted" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card" id="formCard" style="display:none">
+    <div class="row" style="align-items:center">
+      <div>
+        <div><b id="formTitle"></b></div>
+        <div class="muted">
+          Session: <span id="sessionIdTxt"></span>
+          <span class="pill" id="statusPill">DRAFT</span>
+        </div>
+      </div>
+      <div style="text-align:right"><button id="btnClose">Fermer</button></div>
+    </div>
+
+    <div id="formFields"></div>
+
+    <div style="margin-top:12px" class="muted">
+      <span class="danger">*</span> champs obligatoires
+    </div>
+  </div>
+</main>
+
+<div class="btnbar" id="btnbar" style="display:none">
+  <button id="btnSave">💾 Enregistrer</button>
+  <button class="primary" id="btnValidate">✅ Valider</button>
+</div>
+
+<script>
+  // ============================================================
+  // CONFIG API (Apps Script Web App)
+  // ============================================================
+  const API_URL = "https://script.google.com/macros/s/AKfycbwb2hmSbh179y-vcbxvfDvRQI_lKb1GYoyh5Fk9PXSFDs8F45jcACI_byy58bvYgUOM-Q/exec";
+
+  // Session ouverte (serveur)
+  let current = null; // {sessionId, typeId, typeLabel, updatedAt, data}
+
+  // ============================================================
+  // TEMPLATES (ODS complet)
+  // ============================================================
+  const TEMPLATES = [
+    {
+      id: "lactiques",
+      label: "Lactiques",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"ph_initial", label:"pH initial", type:"number", required:true, description:"pH avant maturation"},
+        {id:"temperature_maturation", label:"Température", type:"number", required:true, description:"température de maturation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé (peut en avoir plusieurs)"},
+        {id:"heure_ensemencement", label:"Heure ensemencement", type:"time", required:true, description:"heure où l’on met les ferments dans le lait"},
+        {id:"ph_empresurage", label:"pH à l'emprésurage", type:"number", required:true, description:"pH après maturation"},
+        {id:"temperature_empresurage", label:"Température (emprésurage)", type:"number", required:true, description:"température à l’emprésurage"},
+        {id:"heure_empresurage", label:"Heure d'emprésurage", type:"time", required:true, description:"heure où l’on met la présure"},
+        {id:"dose_presure", label:"Dose de présure", type:"number", required:true, description:"quantité de présure mise dans le lait"},
+        {id:"salage", label:"Salage", type:"number", required:true, description:"quantité de sel mise dans la masse"},
+        {id:"calcul_temps_maturation", label:"Calcul temps de maturation", type:"time", required:true, description:"heure d’emprésurage moins heure de maturation"},
+        {id:"ph_moulage", label:"pH au moulage", type:"number", required:true, description:"pH après temps de coagulation"},
+        {id:"heure_moulage", label:"Heure du moulage", type:"time", required:true, description:"heure du moulage"},
+        {id:"date_demoulage", label:"Date du démoulage", type:"date", required:true, description:"date du démoulage"},
+        {id:"ph_demoulage", label:"pH au démoulage", type:"number", required:true, description:"pH après démoulage"},
+        {id:"nombre_unites", label:"Nombre d'unités", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "fromage_blanc",
+      label: "Fromage blanc",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"ph_initial", label:"pH initial", type:"number", required:true, description:"pH avant maturation"},
+        {id:"temperature_maturation", label:"Température", type:"number", required:true, description:"température de maturation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé (peut en avoir plusieurs)"},
+        {id:"heure_ensemencement", label:"Heure ensemencement", type:"time", required:true, description:"heure où l’on met les ferments dans le lait"},
+        {id:"ph_empresurage", label:"pH à l'emprésurage", type:"number", required:true, description:"pH après maturation"},
+        {id:"temperature_empresurage", label:"Température (emprésurage)", type:"number", required:true, description:"température à l’emprésurage"},
+        {id:"heure_empresurage", label:"Heure d'emprésurage", type:"time", required:true, description:"heure où l’on met la présure"},
+        {id:"dose_presure", label:"Dose de présure", type:"number", required:true, description:"quantité de présure mise dans le lait"},
+        {id:"salage", label:"Salage", type:"number", required:true, description:"quantité de sel mise dans la masse"},
+        {id:"calcul_temps_maturation", label:"Calcul temps de maturation", type:"time", required:true, description:"heure d’emprésurage moins heure de maturation"},
+        {id:"ph_moulage", label:"pH au moulage", type:"number", required:true, description:"pH après temps de coagulation"},
+        {id:"heure_moulage", label:"Heure du moulage", type:"time", required:true, description:"heure du moulage"},
+        {id:"date_demoulage", label:"Date du démoulage", type:"date", required:true, description:"date du démoulage"},
+        {id:"ph_demoulage", label:"pH au démoulage", type:"number", required:true, description:"pH après démoulage"},
+        {id:"nombre_unites", label:"Nombre d'unités", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "feta",
+      label: "Feta",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"ph_initial", label:"pH initial", type:"number", required:true, description:"pH avant maturation"},
+        {id:"temperature_maturation", label:"Température", type:"number", required:true, description:"température de maturation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé (peut en avoir plusieurs)"},
+        {id:"heure_ensemencement", label:"Heure ensemencement", type:"time", required:true, description:"heure où l’on met les ferments dans le lait"},
+        {id:"ph_empresurage", label:"pH à l'emprésurage", type:"number", required:true, description:"pH après maturation"},
+        {id:"temperature_empresurage", label:"Température (emprésurage)", type:"number", required:true, description:"température à l’emprésurage"},
+        {id:"heure_empresurage", label:"Heure d'emprésurage", type:"time", required:true, description:"heure où l’on met la présure"},
+        {id:"dose_presure", label:"Dose de présure", type:"number", required:true, description:"quantité de présure mise dans le lait"},
+        {id:"salage", label:"Salage", type:"number", required:true, description:"quantité de sel mise dans la masse"},
+        {id:"calcul_temps_maturation", label:"Calcul temps de maturation", type:"time", required:true, description:"heure d’emprésurage moins heure de maturation"},
+        {id:"ph_moulage", label:"pH au moulage", type:"number", required:true, description:"pH après temps de coagulation"},
+        {id:"heure_moulage", label:"Heure du moulage", type:"time", required:true, description:"heure du moulage"},
+        {id:"date_demoulage", label:"Date du démoulage", type:"date", required:true, description:"date du démoulage"},
+        {id:"ph_demoulage", label:"pH au démoulage", type:"number", required:true, description:"pH après démoulage"},
+        {id:"nombre_unites", label:"Nombre d'unités", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "saint_jean",
+      label: "Saint Jean",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"ph_initial", label:"pH initial", type:"number", required:true, description:"pH avant maturation"},
+        {id:"temperature_maturation", label:"Température", type:"number", required:true, description:"température de maturation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé (peut en avoir plusieurs)"},
+        {id:"heure_ensemencement", label:"Heure ensemencement", type:"time", required:true, description:"heure où l’on met les ferments dans le lait"},
+        {id:"ph_empresurage", label:"pH à l'emprésurage", type:"number", required:true, description:"pH après maturation"},
+        {id:"temperature_empresurage", label:"Température (emprésurage)", type:"number", required:true, description:"température à l’emprésurage"},
+        {id:"heure_empresurage", label:"Heure d'emprésurage", type:"time", required:true, description:"heure où l’on met la présure"},
+        {id:"dose_presure", label:"Dose de présure", type:"number", required:true, description:"quantité de présure mise dans le lait"},
+        {id:"salage", label:"Salage", type:"number", required:true, description:"quantité de sel mise dans le lait/masse"},
+        {id:"calcul_temps_maturation", label:"Calcul temps de maturation", type:"time", required:true, description:"heure d’emprésurage moins heure de maturation"},
+        {id:"ph_moulage", label:"pH au moulage", type:"number", required:true, description:"pH après temps de coagulation"},
+        {id:"heure_moulage", label:"Heure du moulage", type:"time", required:true, description:"heure du moulage"},
+        {id:"date_demoulage", label:"Date du démoulage", type:"date", required:true, description:"date du démoulage"},
+        {id:"ph_demoulage", label:"pH au démoulage", type:"number", required:true, description:"pH après démoulage"},
+        {id:"nombre_unites", label:"Nombre d'unités", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "askellois",
+      label: "Askellois",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"ph_initial", label:"pH initial", type:"number", required:true, description:"pH avant maturation"},
+        {id:"temperature_maturation", label:"Température", type:"number", required:true, description:"température de maturation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé (peut en avoir plusieurs)"},
+        {id:"heure_ensemencement", label:"Heure ensemencement", type:"time", required:true, description:"heure où l’on met les ferments dans le lait"},
+        {id:"ph_empresurage", label:"pH à l'emprésurage", type:"number", required:true, description:"pH après maturation"},
+        {id:"temperature_empresurage", label:"Température (emprésurage)", type:"number", required:true, description:"température à l’emprésurage"},
+        {id:"heure_empresurage", label:"Heure d'emprésurage", type:"time", required:true, description:"heure où l’on met la présure"},
+        {id:"dose_presure", label:"Dose de présure", type:"number", required:true, description:"quantité de présure mise dans le lait"},
+        {id:"salage", label:"Salage", type:"number", required:true, description:"quantité de sel mise dans la masse"},
+        {id:"calcul_temps_maturation", label:"Calcul temps de maturation", type:"time", required:true, description:"heure d’emprésurage moins heure de maturation"},
+        {id:"ph_moulage", label:"pH au moulage", type:"number", required:true, description:"pH après temps de coagulation"},
+        {id:"heure_moulage", label:"Heure du moulage", type:"time", required:true, description:"heure du moulage"},
+        {id:"date_demoulage", label:"Date du démoulage", type:"date", required:true, description:"date du démoulage"},
+        {id:"ph_demoulage", label:"pH au démoulage", type:"number", required:true, description:"pH après démoulage"},
+        {id:"nombre_unites", label:"Nombre d'unités", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "tome",
+      label: "Tome",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"ph_initial", label:"pH initial", type:"number", required:true, description:"pH avant maturation"},
+        {id:"temperature_maturation", label:"Température", type:"number", required:true, description:"température de maturation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé (peut en avoir plusieurs)"},
+        {id:"heure_ensemencement", label:"Heure ensemencement", type:"time", required:true, description:"heure où l’on met les ferments dans le lait"},
+        {id:"ph_empresurage", label:"pH à l'emprésurage", type:"number", required:true, description:"pH après maturation"},
+        {id:"temperature_empresurage", label:"Température (emprésurage)", type:"number", required:true, description:"température à l’emprésurage"},
+        {id:"heure_empresurage", label:"Heure d'emprésurage", type:"time", required:true, description:"heure où l’on met la présure"},
+        {id:"dose_presure", label:"Dose de présure", type:"number", required:true, description:"quantité de présure mise dans le lait"},
+        {id:"salage", label:"Salage", type:"number", required:true, description:"quantité de sel mise dans la masse"},
+        {id:"calcul_temps_maturation", label:"Calcul temps de maturation", type:"time", required:true, description:"heure d’emprésurage moins heure de maturation"},
+        {id:"ph_moulage", label:"pH au moulage", type:"number", required:true, description:"pH après temps de coagulation"},
+        {id:"heure_moulage", label:"Heure du moulage", type:"time", required:true, description:"heure du moulage"},
+        {id:"date_demoulage", label:"Date du démoulage", type:"date", required:true, description:"date du démoulage"},
+        {id:"ph_demoulage", label:"pH au démoulage", type:"number", required:true, description:"pH après démoulage"},
+        {id:"nombre_unites", label:"Nombre d'unités", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "tommette",
+      label: "Tommette",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"ph_initial", label:"pH initial", type:"number", required:true, description:"pH avant maturation"},
+        {id:"temperature_maturation", label:"Température", type:"number", required:true, description:"température de maturation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé (peut en avoir plusieurs)"},
+        {id:"heure_ensemencement", label:"Heure ensemencement", type:"time", required:true, description:"heure où l’on met les ferments dans le lait"},
+        {id:"ph_empresurage", label:"pH à l'emprésurage", type:"number", required:true, description:"pH après maturation"},
+        {id:"temperature_empresurage", label:"Température (emprésurage)", type:"number", required:true, description:"température à l’emprésurage"},
+        {id:"heure_empresurage", label:"Heure d'emprésurage", type:"time", required:true, description:"heure où l’on met la présure"},
+        {id:"dose_presure", label:"Dose de présure", type:"number", required:true, description:"quantité de présure mise dans le lait"},
+        {id:"salage", label:"Salage", type:"number", required:true, description:"quantité de sel mise dans la masse"},
+        {id:"calcul_temps_maturation", label:"Calcul temps de maturation", type:"time", required:true, description:"heure d’emprésurage moins heure de maturation"},
+        {id:"ph_moulage", label:"pH au moulage", type:"number", required:true, description:"pH après temps de coagulation"},
+        {id:"heure_moulage", label:"Heure du moulage", type:"time", required:true, description:"heure du moulage"},
+        {id:"date_demoulage", label:"Date du démoulage", type:"date", required:true, description:"date du démoulage"},
+        {id:"ph_demoulage", label:"pH au démoulage", type:"number", required:true, description:"pH après démoulage"},
+        {id:"nombre_unites", label:"Nombre d'unités", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "haloumi",
+      label: "Haloumi",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"temperature_de_chauffe", label:"Température de chauffe", type:"number", required:true, description:"température de pasteurisation"},
+        {id:"dose_de_vinaigre", label:"Dose de vinaigre", type:"number", required:true, description:"quantité de vinaigre utilisée"},
+        {id:"nombre_de_fromage", label:"Nombre de fromages", type:"number", required:true, description:"nombre de fromages réalisés"}
+      ]
+    },
+    {
+      id: "yaourt",
+      label: "Yaourt",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"temperature_de_pasteurisation", label:"Température de pasteurisation", type:"number", required:true, description:"température de pasteurisation"},
+        {id:"ferment", label:"Ferment", type:"text", required:true, description:"ferment utilisé"},
+        {id:"heure_debut_d_etuve", label:"Heure début étuve", type:"time", required:true, description:"heure de début de l’étuve"},
+        {id:"heure_fin_d_etuve", label:"Heure fin étuve", type:"time", required:true, description:"heure de fin d’étuve"},
+        {id:"nombre_de_pots", label:"Nombre de pots", type:"number", required:true, description:"nombre de pots remplis"}
+      ]
+    },
+    {
+      id: "creme_dessert",
+      label: "Crème dessert",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume transformé"},
+        {id:"temperature_de_cuisson", label:"Température de cuisson", type:"number", required:true, description:"température (cuisson / pasteurisation)"},
+        {id:"heure_debut_de_cuisson", label:"Heure début cuisson", type:"time", required:true, description:"heure de début"},
+        {id:"heure_fin_de_cuisson", label:"Heure fin cuisson", type:"time", required:true, description:"heure de fin"},
+        {id:"nombre_de_pots", label:"Nombre de pots", type:"number", required:true, description:"nombre de pots remplis"}
+      ]
+    },
+    {
+      id: "report_du_lait",
+      label: "Report du lait",
+      fields: [
+        {id:"date", label:"Date", type:"date", required:true, default:"today", description:"date du jour"},
+        {id:"volume", label:"Volume", type:"number", required:true, description:"volume reporté"}
+      ]
+    }
+  ];
+
+  // ============================================================
+  // UTIL
+  // ============================================================
+  function pad2(n){ return String(n).padStart(2, "0"); }
+
+  function todayISO(){
+    const d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate());
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c];
+    });
+  }
+  function escapeAttr(str){
+    return escapeHtml(str).replace(/`/g, "");
+  }
+
+  function getTemplate(typeId){
+    return TEMPLATES.find(function(t){ return t.id === typeId; }) || null;
+  }
+
+  async function api(action, payload){
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type":"application/json" },
+      body: JSON.stringify(Object.assign({ action }, payload || {}))
+    });
+    return await r.json();
+  }
+
+  // ============================================================
+  // SERVER DRAFTS
+  // ============================================================
+  async function refreshDrafts(){
+    const list = document.getElementById("draftList");
+    list.innerHTML = "<div class='muted'>Chargement…</div>";
+
+    const res = await api("list");
+    if (!res.ok) {
+      list.innerHTML = "<div class='muted'>Erreur: " + escapeHtml(res.error || "") + "</div>";
+      return;
+    }
+
+    const drafts = res.drafts || [];
+    document.getElementById("draftCount").textContent = String(drafts.length);
+
+    if (!drafts.length){
+      list.innerHTML = "<div class='muted'>Aucun brouillon.</div>";
+      return;
+    }
+
+    let html = "";
+    for (const d of drafts) {
+      const updated = (d.updatedAt || "").replace("T"," ").slice(0,19);
+      html +=
+        "<div class='draft-item'>" +
+          "<div>" +
+            "<div><b>" + escapeHtml(d.typeLabel) + "</b> <span class='pill'>DRAFT</span></div>" +
+            "<div class='muted'>" + escapeHtml(updated) + "</div>" +
+          "</div>" +
+          "<div class='row' style='gap:8px'>" +
+            "<button onclick=\"openDraftFromServer('" + escapeAttr(d.sessionId) + "')\">Ouvrir</button>" +
+          "</div>" +
+        "</div>";
+    }
+    list.innerHTML = html;
+  }
+
+  async function openDraftFromServer(sessionId){
+    const res = await api("get", { sessionId: sessionId });
+    if (!res.ok) { alert(res.error || "Erreur"); return; }
+
+    const d = res.draft;
+    current = {
+      sessionId: d.sessionId,
+      typeId: d.typeId,
+      typeLabel: d.typeLabel,
+      updatedAt: d.updatedAt,
+      data: d.data || {}
+    };
+
+    openSessionUI(current);
+  }
+
+  // ============================================================
+  // FORM UI
+  // ============================================================
+  function renderTypeSelect(){
+    const sel = document.getElementById("typeSelect");
+    let html = "";
+    for (const t of TEMPLATES) {
+      html += "<option value='" + escapeAttr(t.id) + "'>" + escapeHtml(t.label) + "</option>";
+    }
+    sel.innerHTML = html;
+  }
+
+  function openSessionUI(obj){
+    document.getElementById("formTitle").textContent = obj.typeLabel;
+    document.getElementById("sessionIdTxt").textContent = obj.sessionId;
+    document.getElementById("statusPill").textContent = "DRAFT";
+
+    const t = getTemplate(obj.typeId);
+    if (!t) { alert("Template introuvable"); return; }
+
+    const container = document.getElementById("formFields");
+    container.innerHTML = "";
+
+    for (const f of t.fields) {
+      const id = "fld_" + f.id;
+      const v = (obj.data && obj.data[f.id] != null) ? String(obj.data[f.id]) : "";
+
+      let inputHtml = "";
+      if (f.type === "text") {
+        inputHtml = "<textarea id='" + escapeAttr(id) + "'>" + escapeHtml(v) + "</textarea>";
+      } else {
+        inputHtml = "<input id='" + escapeAttr(id) + "' type='" + escapeAttr(f.type) + "' value='" + escapeAttr(v) + "'>";
+      }
+
+      const desc = f.description ? ("<div class='muted'>" + escapeHtml(f.description) + "</div>") : "";
+
+      container.innerHTML +=
+        "<div style='margin-top:10px'>" +
+          "<label>" + escapeHtml(f.label) + (f.required ? " <span class='danger'>*</span>" : "") + "</label>" +
+          inputHtml +
+          desc +
+        "</div>";
+    }
+
+    document.getElementById("formCard").style.display = "block";
+    document.getElementById("btnbar").style.display = "flex";
+    window.scrollTo({ top: document.getElementById("formCard").offsetTop - 10, behavior: "smooth" });
+  }
+
+  function closeForm(){
+    current = null;
+    document.getElementById("formCard").style.display = "none";
+    document.getElementById("btnbar").style.display = "none";
+  }
+
+  function collectFromUI(typeId){
+    const t = getTemplate(typeId);
+    if (!t) return {};
+    const data = {};
+    for (const f of t.fields) {
+      const el = document.getElementById("fld_" + f.id);
+      data[f.id] = el ? el.value : "";
+    }
+    return data;
+  }
+
+  function validateRequiredLocal(typeId, data){
+    const t = getTemplate(typeId);
+    if (!t) return { ok:false, message:"Template introuvable" };
+
+    const missing = [];
+    for (const f of t.fields) {
+      if (!f.required) continue;
+      const v = data[f.id];
+      if (v === null || v === undefined || String(v).trim() === "") missing.push(f.label);
+    }
+    if (missing.length) return { ok:false, message:"Champs obligatoires manquants : " + missing.join(", ") };
+    return { ok:true };
+  }
+
+  // ============================================================
+  // ACTIONS (CREATE / SAVE / VALIDATE)
+  // ============================================================
+  async function createDraft(){
+    const typeId = document.getElementById("typeSelect").value;
+    const t = getTemplate(typeId);
+    if (!t) { alert("Template introuvable"); return; }
+
+    const data = {};
+    for (const f of t.fields) {
+      if (f.default === "today" && f.type === "date") data[f.id] = todayISO();
+      else data[f.id] = "";
+    }
+
+    const res = await api("create", { typeId: t.id, typeLabel: t.label, data: data });
+    if (!res.ok) { alert(res.error || "Erreur création"); return; }
+
+    current = { sessionId: res.sessionId, typeId: t.id, typeLabel: t.label, updatedAt: res.updatedAt, data: data };
+    openSessionUI(current);
+    await refreshDrafts();
+  }
+
+  async function saveDraft(){
+    if (!current) { alert("Aucune session ouverte"); return; }
+
+    const data = collectFromUI(current.typeId);
+
+    const res = await api("save", {
+      sessionId: current.sessionId,
+      data: data,
+      clientUpdatedAt: current.updatedAt
+    });
+
+    if (!res.ok && res.conflict) {
+      alert("Conflit : ce brouillon a été modifié sur un autre téléphone. Recharge-le.");
+      return;
+    }
+    if (!res.ok) {
+      alert("Erreur sauvegarde: " + (res.error || ""));
+      return;
+    }
+
+    current.data = data;
+    current.updatedAt = res.updatedAt;
+
+    alert("Enregistré ✅");
+    await refreshDrafts();
+  }
+
+  async function validate(){
+    if (!current) { alert("Aucune session ouverte"); return; }
+
+    const data = collectFromUI(current.typeId);
+    const check = validateRequiredLocal(current.typeId, data);
+    if (!check.ok) { alert(check.message); return; }
+
+    // Save d'abord (gestion conflit)
+    const saveRes = await api("save", {
+      sessionId: current.sessionId,
+      data: data,
+      clientUpdatedAt: current.updatedAt
+    });
+    if (!saveRes.ok && saveRes.conflict) {
+      alert("Conflit : modifié sur un autre téléphone. Recharge.");
+      return;
+    }
+    if (!saveRes.ok) {
+      alert("Erreur sauvegarde: " + (saveRes.error || ""));
+      return;
+    }
+    current.updatedAt = saveRes.updatedAt;
+
+    // Submit
+    const res = await api("submit", { sessionId: current.sessionId });
+    if (!res.ok) {
+      alert("Erreur validation: " + (res.error || ""));
+      return;
+    }
+
+    alert("Validé ✅ (enregistré dans Records)");
+    closeForm();
+    await refreshDrafts();
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  function init(){
+    // note : mieux en https:// (GitHub Pages / Netlify / Live Server)
+    const isFile = location.protocol === "file:";
+    document.getElementById("hint").innerHTML = isFile
+      ? "<span class='danger'>Important :</span> ouvre ce fichier via un serveur (ex: VSCode Live Server / Netlify / GitHub Pages). En <b>file://</b>, la synchro peut être bloquée."
+      : "";
+
+    renderTypeSelect();
+
+    document.getElementById("btnCreate").onclick = createDraft;
+    document.getElementById("btnRefresh").onclick = refreshDrafts;
+    document.getElementById("btnClose").onclick = closeForm;
+    document.getElementById("btnSave").onclick = saveDraft;
+    document.getElementById("btnValidate").onclick = validate;
+
+    document.getElementById("btnHelp").onclick = function(){
+      alert(
+        "Synchro Google Sheets active.\n\n" +
+        "• Créer = nouveau brouillon dans l'onglet Drafts\n" +
+        "• Enregistrer = met à jour le brouillon\n" +
+        "• Valider = envoie dans Records et clôture le brouillon\n\n" +
+        "Conseil: ouvrez la page via https:// pour une synchro fiable."
+      );
+    };
+
+    refreshDrafts();
+    setInterval(refreshDrafts, 15000); // auto refresh multi-smartphones
+  }
+
+  window.addEventListener("load", init);
+</script>
+</body>
+</html>
+
