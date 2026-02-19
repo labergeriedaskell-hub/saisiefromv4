@@ -462,14 +462,20 @@
     return TEMPLATES.find(function(t){ return t.id === typeId; }) || null;
   }
 
-  async function api(action, payload){
-    const r = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type":"application/json" },
-      body: JSON.stringify(Object.assign({ action }, payload || {}))
-    });
-    return await r.json();
-  }
+async function api(action, payload){
+  const r = await fetch(API_URL, {
+    method: "POST",
+    mode: "no-cors",   // ⭐ IMPORTANT
+    headers: { "Content-Type":"application/json" },
+    body: JSON.stringify(Object.assign({ action }, payload || {}))
+  });
+
+  // no-cors => pas de lecture réponse
+  // donc on refetch via GET
+  await new Promise(r=>setTimeout(r,400));
+  return {};
+}
+
 
   // ============================================================
   // SERVER DRAFTS
